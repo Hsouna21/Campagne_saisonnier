@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campagnes de saison · Du champ à l’assiette</title>
+<style>
+:root{--g:#1e8550;--g2:#00bf30;--o:#fab575;--ink:#14281d;--bg:#f7f3ec;--mut:#5b6b60;--line:#e8e3d8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Arial,sans-serif;line-height:1.5}
+h1,h2,h3,.brand{font-family:Georgia,"Times New Roman",serif;margin:0}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 6%;flex-wrap:wrap;gap:12px}
+.brand{font-size:24px;font-weight:700}
+nav{display:flex;gap:22px;align-items:center}
+nav a{color:var(--ink);text-decoration:none}
+.btn{background:var(--g);color:#fff;border:0;border-radius:999px;padding:10px 22px;font-weight:600;font-size:15px;font-family:inherit;cursor:pointer}
+.btn:hover{background:#176b41}.btn:disabled{background:#c9d1cb;cursor:not-allowed}
+.btn.ghost{background:#eceee9;color:var(--ink)}.btn.sm{padding:6px 14px;font-size:13px}
+.btn.danger{background:#fde4e4;color:#b3261e}
+.hero{padding:40px 6% 24px;max-width:980px}
+h1{font-size:clamp(34px,5.5vw,60px);line-height:1.1}
+.hero p{font-size:18px;color:var(--mut);max-width:560px;margin:18px 0}
+.flow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.flow span{border-radius:999px;padding:10px 20px;font-weight:600}
+.f1{background:var(--g);color:#fff}.f2{background:var(--g2);color:#fff}.f3{background:var(--o)}
+.tools{display:flex;gap:12px;padding:20px 6%;flex-wrap:wrap}
+input,select{font:inherit;padding:11px 18px;border:1px solid var(--line);border-radius:999px;background:#fff}
+section{padding:0 6% 40px}
+h2{font-size:28px;margin:10px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pill{background:#e1f2e8;color:#146b3a;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600}
+.st{border-radius:999px;padding:3px 12px;font-size:12px;font-weight:600}
+[class*="liste-d'attente"]{background:#efe3ff;color:#603b8a}
+.Ouverte{background:#dff3e6;color:#1e6b43}.Complète{background:#fdebd6;color:#a8590f}
+.Clôturée{background:#e8ebe8;color:#555}.Annulée{background:#fde4e4;color:#b3261e}
+.En-attente{background:#fff3cd;color:#8a6500}.Confirmée{background:#dff3e6;color:#1e6b43}.Retirée{background:#dcecf2;color:#1f5d75}
+h3{font-size:22px}.meta{margin:0;color:var(--mut);font-size:14px}
+.bar{height:10px;background:#ece8dd;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--g),var(--g2))}
+.steps{list-style:none;display:flex;margin:4px 0;padding:0;gap:6px}
+.steps li{flex:1;text-align:center;font-size:12px;padding:6px 2px;border-radius:10px;background:#f0ede4;color:var(--mut)}
+.steps li.on{background:var(--o);color:var(--ink);font-weight:600}
+.price{font:700 22px Georgia,serif}
+dialog{border:0;border-radius:22px;padding:28px;width:min(420px,92vw);box-shadow:0 20px 60px #0004}
+dialog::backdrop{background:#14281d99}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+dialog input{width:100%}
+.qty{display:flex;align-items:center;gap:10px}.qty input{text-align:center;width:90px}
+.qty button{width:40px;height:40px;border-radius:50%;border:0;background:#eceee9;font-size:20px;cursor:pointer}
+.total{background:#f0f6f1;border-radius:14px;padding:14px;margin:16px 0}
+.total b{font:700 26px Georgia,serif;color:var(--g)}
+.err{color:#b3261e;font-size:14px;min-height:20px;margin:6px 0 0}
+.mine{background:#fff;border:1px solid var(--line);border-radius:22px;padding:6px 22px}
+.mine .row{padding:14px 0;border-bottom:1px solid var(--line)}.mine .row:last-child{border:0}
+.empty{padding:22px 0;color:var(--mut)}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:999px;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.on{opacity:1}
+:focus-visible{outline:3px solid var(--g2);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Du champ à l’assiette</div>
+  <nav><a href="#campagnes">Campagnes</a><a href="#mes">Mes participations</a><button class="btn" id="authButton">Connexion</button></nav>
+</header>
+
+<div class="hero">
+  <h1>Réservez la récolte avant qu’elle ne pousse</h1>
+  <p>Le producteur annonce sa récolte, vous réservez votre part. Il ne récolte que ce qui est déjà vendu : moins de pertes, aucun intermédiaire.</p>
+  <div class="flow"><span class="f1">Producteurs</span>→<span class="f2">Points relais</span>→<span class="f3">Consommateurs</span></div>
+</div>
+
+<div class="tools" id="campagnes">
+  <input id="q" placeholder="Rechercher une campagne" aria-label="Rechercher une campagne">
+  <select id="rel" aria-label="Point relais"><option value="">Tous les points relais</option></select>
+</div>
+<section><div class="grid" id="grid"></div></section>
+
+<section id="mes"><h2>Mes participations</h2><div class="mine" id="mine"></div></section>
+
+<dialog id="m">
+  <h3 id="mt"></h3><p class="meta" id="ms"></p>
+  <label for="nom">Votre nom</label><input id="nom" autocomplete="name">
+  <label for="qte">Quantité</label>
+  <div class="qty"><button type="button" onclick="step(-1)" aria-label="Moins">−</button><input id="qte" type="number" min="1" value="1" oninput="calc()"><button type="button" onclick="step(1)" aria-label="Plus">+</button><span id="un"></span></div>
+  <div class="total">Total à payer au retrait<br><b id="tot">0 DT</b></div>
+  <p class="err" id="err"></p>
+  <div class="row"><button class="btn ghost" onclick="m.close()">Fermer</button><button class="btn" onclick="ok()">Confirmer ma part</button></div>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script>
+const KEY="campagnes_db",T0=new Date().toISOString().slice(0,10);
+const d=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
+const SEED={c:[
+ {id:1,titre:"Récolte d’huile d’olive",produit:"Huile d’olive",ferme:"Domaine des Oliviers",total:500,u:"L",prix:25,limite:d(22),recolte:d(27),relais:"Nabeul"},
+ {id:2,titre:"Amandes de Sfax",produit:"Amandes",ferme:"Domaine des Oliviers",total:300,u:"kg",prix:18,limite:d(15),recolte:d(30),relais:"Sfax"},
+ {id:3,titre:"Blé dur de Béja",produit:"Céréales",ferme:"Ferme El Baraka",total:2000,u:"kg",prix:1.4,limite:d(12),recolte:d(20),relais:"Béja"},
+ {id:4,titre:"Agrumes du Cap Bon",produit:"Agrumes",ferme:"Jardin du Cap Bon",total:400,u:"kg",prix:3.5,limite:d(-8),recolte:d(5),relais:"Nabeul"}],
+ p:[{id:1,cid:1,nom:"Sana B.",qte:120,date:d(-6),statut:"Confirmée"},{id:2,cid:1,nom:"Karim M.",qte:100,date:d(-4),statut:"Confirmée"},{id:3,cid:1,nom:"Ines T.",qte:100,date:d(-2),statut:"En attente"},
+ {id:4,cid:2,nom:"Amine R.",qte:150,date:d(-3),statut:"Confirmée"},{id:5,cid:2,nom:"Lina K.",qte:60,date:d(-1),statut:"En attente"},
+ {id:6,cid:3,nom:"Mehdi A.",qte:800,date:d(-5),statut:"Confirmée"},{id:7,cid:3,nom:"Nour H.",qte:700,date:d(-2),statut:"Confirmée"},
+ {id:8,cid:4,nom:"Sana B.",qte:260,date:d(-12),statut:"Retirée"}]};
+let db;try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!db)db=SEED;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+let me="";try{me=localStorage.getItem("me")||""}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const reserved=c=>db.p.filter(p=>p.cid==c.id&&p.statut!="Annulée"&&p.statut!="En liste d'attente").reduce((s,p)=>s+p.qte,0);
+const statut=c=>c.annulee?"Annulée":T0>c.limite?"Clôturée":reserved(c)>=c.total?"Complète":"Ouverte";
+const days=c=>Math.ceil((new Date(c.limite)-new Date(T0))/864e5);
+const cls=s=>s.replace(" ","-");
+let cur={};
+
+function render(){
+  const q=$("q").value.toLowerCase(),r=$("rel").value;
+  const list=db.c.filter(c=>!c.annulee&&(!r||c.relais==r)&&(c.titre+c.ferme+c.produit).toLowerCase().includes(q));
+  $("grid").innerHTML=list.map(c=>{
+    const rs=reserved(c),pc=Math.min(100,Math.round(rs/c.total*100)),s=statut(c);
+    const stp=T0<=c.limite?0:T0<c.recolte?1:2;
+    return `<article class="card"><div class="row"><span class="pill">${esc(c.produit)}</span><span class="st ${cls(s)}">${s}</span></div>
+    <h3>${esc(c.titre)}</h3><p class="meta">${esc(c.ferme)} · retrait à ${esc(c.relais)}</p>
+    <div class="bar" role="progressbar" aria-valuenow="${pc}"><i style="width:${pc}%"></i></div>
+    <p class="meta"><b>${rs} ${c.u}</b> réservés sur ${c.total} ${c.u}</p>
+    <ol class="steps">${["Réservation","Récolte","Retrait"].map((t,i)=>`<li class="${i==stp?"on":""}">${t}</li>`).join("")}</ol>
+    <div class="row"><span class="price">${c.prix} DT/${c.u}</span><span class="meta">${s=="Ouverte"?"Plus que "+days(c)+" jours":""}</span></div>
+    <button class="btn" ${s!="Ouverte"&&s!="Complète"?"disabled":""} onclick="openM(${c.id})">${s=="Complète"?"Rejoindre la liste d'attente":"Participer"}</button></article>`}).join("")||`<p class="empty">Aucune campagne ne correspond à votre recherche.</p>`;
+  const mine=db.p.filter(p=>me&&p.nom==me&&p.statut!="Annulée");
+  $("mine").innerHTML=mine.map(p=>{const c=db.c.find(x=>x.id==p.cid),open=T0<=c.limite&&p.statut!="Retirée";
+    const position=p.queue_position==1?"1re":`${p.queue_position||"?"}e`;
+    const queueInfo=p.statut=="En liste d'attente"?` · En liste d'attente · ${position} position`:p.confirmed_at?` · confirmée le ${p.confirmed_at}`:"";
+    return `<div class="row"><div><b>${esc(c.titre)}</b><p class="meta">${p.qte} ${c.u} · ${(p.qte*c.prix).toFixed(2)} DT · demandé le ${p.date}${queueInfo}</p></div>
+    <div class="row"><span class="st ${cls(p.statut)}">${p.statut}</span>
+    <button class="btn sm ghost" ${open?"":"disabled"} onclick="openM(${c.id},${p.id})">Modifier</button>
+    <button class="btn sm danger" ${open?"":"disabled"} onclick="cancel(${p.id})">Annuler</button></div></div>`}).join("")
+    ||`<p class="empty">${me?"Vous n’avez aucune participation.":"Réservez une première part pour la retrouver ici."}</p>`;
+}
+function openM(cid,pid){
+  const c=db.c.find(x=>x.id==cid),p=pid&&db.p.find(x=>x.id==pid);
+  cur={c,p,max:c.total-reserved(c)+(p?p.qte:0)};
+  $("mt").textContent=c.titre;$("ms").textContent=`Il reste ${cur.max} ${c.u} · ${c.prix} DT/${c.u}`;
+  $("nom").value=p?p.nom:me;$("nom").disabled=!!p;$("qte").value=p?p.qte:1;$("qte").max=cur.max;$("un").textContent=c.u;$("err").textContent="";
+  calc();$("m").showModal();
+}
+function step(n){$("qte").value=Math.max(1,(+$("qte").value||0)+n);calc()}
+function calc(){$("tot").textContent=((+$("qte").value||0)*cur.c.prix).toFixed(2)+" DT"}
+function ok(){
+  const n=$("nom").value.trim(),q=+$("qte").value;
+  if(!n)return $("err").textContent="Indiquez votre nom.";
+  if(!Number.isInteger(q)||q<1)return $("err").textContent="Saisissez une quantité entière d’au moins 1.";
+  if(q>cur.max)return $("err").textContent=`Il ne reste que ${cur.max} ${cur.c.u} sur cette campagne.`;
+if(!cur.p&&db.p.some(p=>p.cid==cur.c.id&&p.nom==n&&p.statut!="Annulée"))return $("err").textContent="Vous participez déjà à cette campagne : utilisez « Modifier » dans Mes participations.";
+if(cur.p)cur.p.qte=q;else db.p.push({id:Math.max(0,...db.p.map(x=>x.id))+1,cid:cur.c.id,nom:n,qte:q,date:T0,statut:"En attente"});  me=n;try{localStorage.setItem("me",n)}catch(e){}
+  save();$("m").close();render();toast(cur.p?"Participation modifiée":"Participation enregistrée");
+}
+function cancel(id){if(!confirm("Annuler cette participation ?"))return;db.p.find(p=>p.id==id).statut="Annulée";save();render();toast("Participation annulée")}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2200)}
+[...new Set(db.c.map(c=>c.relais))].forEach(r=>$("rel").add(new Option(r,r)));
+$("q").oninput=$("rel").onchange=render;
+render();
+</script>
+<script src="js/front-api.js"></script>
+</body>
+</html>
